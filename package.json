@@ -1,0 +1,23 @@
+{
+  "name": "firewall-rules-parser",
+  "version": "1.0.0",
+  "description": "Parse firewall rules from PDF dump and export to JSON/Excel",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"No tests specified\" && exit 0"
+  },
+  "dependencies": {
+    "pdf-parse": "^1.1.1",
+    "xlsx": "^0.18.5"
+  },
+  "keywords": [
+    "firewall",
+    "pdf",
+    "parser",
+    "excel",
+    "security"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}
