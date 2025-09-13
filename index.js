@@ -150,9 +150,57 @@ class FirewallRuleParser {
       .filter(section => /^\d+:[A-Za-z]/.test(section.trim()));
   }
 
+  // Comprehensive cleanup function to remove ONLY standalone page numbers from text
+  cleanupPageNumbers(text) {
+    console.log('Cleaning up standalone page numbers from text...');
+
+    let cleanedText = text;
+
+    // 1. Remove ONLY standalone page numbers on their own lines (1-999)
+    cleanedText = cleanedText.replace(/^\s*\d{1,3}\s*$/gm, '');
+
+    // 2. Remove page numbers that appear at the end of content lines, but preserve rule numbers
+    // This regex looks for: content + whitespace + standalone digits + end of line
+    // But NOT when the content ends with a colon (to preserve rule patterns like "10:")
+    cleanedText = cleanedText.replace(/^(.+[^:\d])\s+\d{1,3}\s*$/gm, '$1');
+
+    // 3. Remove page numbers in comma-separated lists (like "ICMP (1), 99")
+    // Only remove if it's a trailing number after comma
+    cleanedText = cleanedText.replace(/,\s*\d{1,3}(?=\s*$|,|\n)/g, '');
+
+    // 4. Clean up any resulting multiple spaces or empty lines
+    cleanedText = cleanedText.replace(/\s{2,}/g, ' ');
+    cleanedText = cleanedText.replace(/^\s*$/gm, '');
+    cleanedText = cleanedText.replace(/\n{3,}/g, '\n\n');
+
+    // 5. Final cleanup: remove orphaned standalone digits that are clearly page numbers
+    const lines = cleanedText.split('\n');
+    const cleanedLines = lines.filter((line, index) => {
+      const trimmedLine = line.trim();
+
+      // Skip empty lines
+      if (!trimmedLine) return true;
+
+      // If line is just 1-3 digits, it's likely a page number - remove it
+      if (/^\d{1,3}$/.test(trimmedLine)) {
+        return false;
+      }
+
+      return true;
+    });
+
+    cleanedText = cleanedLines.join('\n');
+
+    console.log('Standalone page number cleanup completed.');
+    return cleanedText;
+  }
+
   // Parse all rules from collected text
   parseRules() {
     console.log('Parsing rules from collected text...');
+
+    // First, clean up page numbers from the entire text
+    this.currentRuleText = this.cleanupPageNumbers(this.currentRuleText);
 
     const ruleSections = this.splitIntoRules(this.currentRuleText);
     console.log(`Found ${ruleSections.length} rule sections`);
